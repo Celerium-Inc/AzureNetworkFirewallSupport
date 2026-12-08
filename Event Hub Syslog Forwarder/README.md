@@ -5,7 +5,7 @@ Azure Function that processes Azure Event Hub messages containing various log ty
 ## Features
 
 - **Multi-Log Type Support**: Process Virtual Network Flow Logs, Azure Firewall DNS Query Logs, DNS Response Logs, and Firewall Network/Application Rules Logs
-- **Batch Processing**: Send multiple messages over a single SSL/TCP connection for improved performance
+- **Persistent syslog connection**: Each worker keeps one TLS session or UDP socket and reuses it across Event Hub invocations. A new connection is opened only when that socket is missing or no longer usable
 - **Configurable Timeouts**: Prevent hangs with configurable connection and I/O timeouts
 - **Retry with Exponential Backoff**: Automatically retry failed transmissions with configurable backoff
 - **Robust Timestamp Handling**: Flexible timestamp resolution that handles multiple record formats (PSCustomObject and Hashtable)
@@ -79,7 +79,7 @@ Azure Function that processes Azure Event Hub messages containing various log ty
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | Auto-configured | Classic and Flex |
 | `APPINSIGHTS_INSTRUMENTATIONKEY` | Auto-configured | Classic and Flex |
 
-> `host.json` sets `managedDependency.enabled = false` (no PowerShell Gallery auto-install). Flex forbids managed dependencies; the forwarder does not need Gallery modules. Deploy overwrites `wwwroot/profile.ps1` with a no-op file so the platform template does not call `Connect-AzAccount -Identity`. `function.json` resolves the hub via `%EVENT_HUB_NAME%`.
+> `host.json` sets `managedDependency.enabled = false` (no PowerShell Gallery auto-install). Flex forbids managed dependencies; the forwarder does not need Gallery modules. Deploy overwrites `wwwroot/profile.ps1` so the platform template does not call `Connect-AzAccount -Identity`. `profile.ps1` only creates the worker-lifetime syslog connection cache. `function.json` resolves the hub via `%EVENT_HUB_NAME%`.
 
 ## Setup
 
@@ -343,7 +343,7 @@ Event Hub → Azure Function → Log Type Detection → Format Syslog Message �
 
 ### Performance Optimizations
 
-1. **Connection Reuse**: All messages from a single Event Hub batch are sent over one SSL/TCP connection instead of opening a new connection per message.
+1. **Connection reuse**: Each PowerShell worker keeps one TLS connection, or one UDP socket, and sends every syslog batch on it. A new handshake runs only when the cached connection is missing or has failed. The success log includes `reused=True` when the existing socket was used.
 
 2. **Batch Processing**: Messages are collected and sent in batches, reducing network overhead.
 
@@ -474,7 +474,10 @@ For sovereign clouds (e.g., US Gov):
 
 ## Version History
 
-### v2.0.0 (Current)
+### v2.1.0 (Current)
+- Reuse one syslog TLS connection or UDP socket across sends and Event Hub invocations, and reconnect only when that socket is missing or broken
+
+### v2.0.0
 - Added batch sending over single SSL connection for improved performance
 - Added configurable connection and I/O timeouts
 - Added retry logic with exponential backoff
