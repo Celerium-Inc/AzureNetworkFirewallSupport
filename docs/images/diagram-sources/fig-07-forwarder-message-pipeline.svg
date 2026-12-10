@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker></defs><rect width="1500" height="760" fill="#FFFFFF"/>
+<text x="750" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#263238">Inside one invocation: from Event Hub batch to syslog lines</text>
+<text x="750" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#546E7A">The function receives a batch of events; each event carries a records[] array; each record becomes one syslog line.</text>
+<rect x="40" y="130" width="230" height="110" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="155.0" y="170.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#4A148C">Event Hub batch</text>
+<text x="155.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">N events (JSON)</text>
+<text x="155.0" y="207.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">cardinality: many</text>
+<rect x="320" y="130" width="230" height="110" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="435.0" y="161.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#263238">Parse event</text>
+<text x="435.0" y="181.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">string -&gt; object</text>
+<text x="435.0" y="198.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">require .records[]</text>
+<text x="435.0" y="215.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">else log + skip</text>
+<rect x="600" y="130" width="230" height="110" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="715.0" y="170.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#263238">For each record</text>
+<text x="715.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">detect log type</text>
+<text x="715.0" y="207.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">by SubType / category</text>
+<line x1="270" y1="185" x2="320" y2="185" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<line x1="550" y1="185" x2="600" y2="185" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M 715,240 L 715,340 L 780,340" fill="none" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="780" y="300" width="260" height="80" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="910.0" y="333.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#1B5E20">Process-FlowLog</text>
+<text x="910.0" y="351.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">SubType = "FlowLog"</text>
+<rect x="1090" y="300" width="370" height="80" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1275.0" y="326.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#263238">Type=FlowLog</text>
+<text x="1275.0" y="343.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">SrcIp DstIp DstPort Protocol Direction</text>
+<text x="1275.0" y="357.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">Status Bytes...  (skips unknown-nic flows)</text>
+<line x1="1040" y1="340" x2="1090" y2="340" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 715,240 L 715,440 L 780,440" fill="none" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="780" y="400" width="260" height="80" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="910.0" y="433.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#4A148C">Process-DnsQueryLog</text>
+<text x="910.0" y="451.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">category = "AZFWDnsQuery"</text>
+<rect x="1090" y="400" width="370" height="80" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1275.0" y="426.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#263238">Type=DnsQueryLog</text>
+<text x="1275.0" y="443.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">QueryName QueryType ResponseCode</text>
+<text x="1275.0" y="457.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">SrcIp SrcPort Protocol ...</text>
+<line x1="1040" y1="440" x2="1090" y2="440" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 715,240 L 715,540 L 780,540" fill="none" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="780" y="500" width="260" height="80" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="910.0" y="533.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#4A148C">Process-DnsResponseLog</text>
+<text x="910.0" y="551.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">category = "DnsResponse"</text>
+<rect x="1090" y="500" width="370" height="80" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1275.0" y="526.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#263238">Type=DnsResponseLog</text>
+<text x="1275.0" y="543.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">QueryName DnsAnswerRData</text>
+<text x="1275.0" y="557.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">SrcIpAddr DstIpAddr ...</text>
+<line x1="1040" y1="540" x2="1090" y2="540" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 715,240 L 715,640 L 780,640" fill="none" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="780" y="600" width="260" height="80" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="910.0" y="633.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#B71C1C">Process-FirewallLog</text>
+<text x="910.0" y="651.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">anything else</text>
+<rect x="1090" y="600" width="370" height="80" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1275.0" y="626.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#263238">Type=FirewallLog</text>
+<text x="1275.0" y="643.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">Action Rule RuleCollection Policy</text>
+<text x="1275.0" y="657.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#37474F">SrcIp DstIp DstPort ActionReason</text>
+<line x1="1040" y1="640" x2="1090" y2="640" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="40" y="330" width="510" height="110" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="295.0" y="362.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">Timestamp resolution</text>
+<text x="295.0" y="381.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Resolve-RecordTimestampRfc3339: TimeGenerated / time / timeStamp ...</text>
+<text x="295.0" y="397.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">works for PSCustomObject and Hashtable records</text>
+<text x="295.0" y="413.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">falls back to current UTC if nothing usable is found</text>
+<rect x="40" y="480" width="510" height="110" rx="10" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+<text x="295.0" y="512.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#E65100">Batch send (SendToSyslogBatch)</text>
+<text x="295.0" y="531.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">all lines for this event over ONE SSL/TCP connection (or UDP)</text>
+<text x="295.0" y="547.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">connect timeout 5 s, I/O timeout 5 s</text>
+<text x="295.0" y="563.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">retry 3x with backoff 500 ms -&gt; 5 s cap</text>
+<rect x="40" y="630" width="510" height="90" rx="10" fill="#ECEFF1" stroke="#546E7A" stroke-width="2"/>
+<text x="295.0" y="660.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">Outcome</text>
+<text x="295.0" y="679.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">success: "Successfully processed X out of N event(s)"</text>
+<text x="295.0" y="695.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">failure after retries: error logged, invocation still succeeds</text>
+<line x1="295" y1="440" x2="295" y2="480" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<line x1="295" y1="590" x2="295" y2="630" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<text x="295" y="310" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#546E7A" font-style="italic">every formatted line passes through</text>
+</svg>

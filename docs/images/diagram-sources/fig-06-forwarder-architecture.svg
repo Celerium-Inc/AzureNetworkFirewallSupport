@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker></defs><rect width="1500" height="640" fill="#FFFFFF"/>
+<text x="750" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#263238">Event Hub Syslog Forwarder: components</text>
+<text x="750" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#546E7A">Orange = created by deploy.ps1.  Purple/grey = prerequisites you own.  Blue = Celerium.</text>
+<rect x="40" y="150" width="280" height="150" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="180.0" y="201.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#4A148C">Event Hub</text>
+<text x="180.0" y="221.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">namespace (Standard) + hub</text>
+<text x="180.0" y="238.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">EVENT_HUB_NAME</text>
+<text x="180.0" y="255.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">EVENTHUB_CONNECTION (Listen)</text>
+<rect x="480" y="120" width="540" height="330" rx="10" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+<text x="750.0" y="154" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#E65100">Function App (celerium-log-fwd)</text>
+<rect x="505" y="175" width="490" height="70" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="750.0" y="203.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#263238">EventHubTrigger   (function.json)</text>
+<text x="750.0" y="221.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">type eventHubTrigger, cardinality many, consumer group $Default</text>
+<rect x="505" y="260" width="490" height="80" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="750.0" y="285.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#263238">run.ps1</text>
+<text x="750.0" y="303.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">per event: parse JSON -&gt; records[] -&gt; detect type -&gt; format</text>
+<text x="750.0" y="319.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">per event: one batch, one SSL/TCP connection, retries</text>
+<rect x="505" y="355" width="490" height="75" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="750.0" y="377.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#263238">Deploy-created extras</text>
+<text x="750.0" y="395.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">storage account, App Insights (logs), hosting plan,</text>
+<text x="750.0" y="411.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">managed identity, HTTPS-only + TLS 1.2 + HTTP/2</text>
+<line x1="320" y1="225" x2="480" y2="225" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="338.4" y="203.0" width="123.20000000000002" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="400.0" y="217.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">trigger binding</text>
+<text x="400.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">(checkpointed)</text>
+<rect x="1180" y="150" width="280" height="150" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+<text x="1320.0" y="201.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0D47A1">Celerium syslog server</text>
+<text x="1320.0" y="221.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">SYSLOG_SERVER : SYSLOG_PORT</text>
+<text x="1320.0" y="238.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">SYSLOG_PROTOCOL = SSL</text>
+<text x="1320.0" y="255.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">(default) or UDP</text>
+<line x1="1020" y1="225" x2="1180" y2="225" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1049.32" y="203.0" width="101.36000000000001" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1100.0" y="217.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">syslog lines</text>
+<text x="1100.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">key=value</text>
+<rect x="480" y="500" width="540" height="100" rx="10" fill="#ECEFF1" stroke="#546E7A" stroke-width="2"/>
+<text x="750.0" y="543.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#263238">Application Insights</text>
+<text x="750.0" y="563.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">every invocation logs counts and errors; open Function &gt; Logs to watch live</text>
+<line x1="750" y1="450" x2="750" y2="500" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="40" y="340" width="280" height="260" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="52" y="362" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Tuning knobs (app settings)</text>
+<text x="52" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">SYSLOG_CONNECT_TIMEOUT_MS = 5000</text>
+<text x="52" y="398" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">SYSLOG_IO_TIMEOUT_MS = 5000</text>
+<text x="52" y="416" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">SYSLOG_MAX_RETRIES = 3</text>
+<text x="52" y="434" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">SYSLOG_RETRY_BACKOFF_MS = 500</text>
+<text x="52" y="452" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">SYSLOG_RETRY_BACKOFF_MAX_MS = 5000</text>
+<text x="52" y="470" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037"></text>
+<text x="52" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Change them in Function App &gt;</text>
+<text x="52" y="506" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Settings &gt; Environment variables.</text>
+<rect x="1180" y="340" width="280" height="260" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="1192" y="362" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Failure behaviour</text>
+<text x="1192" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">A syslog failure after all retries is</text>
+<text x="1192" y="398" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">logged as an error but does NOT fail</text>
+<text x="1192" y="416" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">the invocation, so the Event Hub</text>
+<text x="1192" y="434" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">checkpoint advances and the function</text>
+<text x="1192" y="452" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">keeps draining.</text>
+<text x="1192" y="470" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037"></text>
+<text x="1192" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Fix connectivity, then watch the</text>
+<text x="1192" y="506" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Logs tab for the error to stop.</text>
+</svg>
