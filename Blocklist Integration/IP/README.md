@@ -56,7 +56,7 @@ The function creates a single rule collection group (`CeleriumRuleCollectionGrou
 | `RESOURCE_GROUP` | Resource group containing firewall | - | ✓ |
 | `FIREWALL_NAME` | Azure Firewall name | - | ✓ |
 | `POLICY_NAME` | Firewall Policy name | - | ✓ |
-| `BLKLIST_URL` | URL to fetch blocked IPs (HTTPS only) | - | ✓ |
+| `BLKLIST_URL` | Hyperdark URL ending in `/ip`: `https://<host>/blocklist/<id>/ip` (HTTPS only). The function does not append `/ip`. | - | ✓ |
 | `TENANT_ID` | Azure AD tenant ID | - | ✓ |
 | `CLIENT_ID` | Azure AD application ID | - | ✓ |
 | `CLIENT_SECRET` | Azure AD application secret | - | ✓ |

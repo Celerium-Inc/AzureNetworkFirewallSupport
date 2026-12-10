@@ -2581,4 +2581,4 @@ if ($secureStorageMode -ne "Public") {
 Write-Host "`nNext steps:"
 Write-Host "1. Monitor the function execution in Application Insights"
 Write-Host "2. Check the function logs in Azure Portal > Function App > Functions > blocklist > Monitor"
-Write-Host "3. The function will automatically update the blocklist every 15 minutes" 
+Write-Host "3. The function will automatically update the blocklist every 10 minutes"

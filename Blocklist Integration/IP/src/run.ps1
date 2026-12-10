@@ -556,6 +556,18 @@ function Write-ErrorResponse {
     Write-FunctionLog "Error: $Message" -Level "Error"
 }
 
+# ConvertTo-Json writes a one-element array as a bare string. The domain collection
+# copied through below is owned by the domain function; this PUT must not unwrap it.
+function Repair-FirewallJsonArrays {
+    param([string]$Json)
+
+    foreach ($field in @('sourceAddresses', 'targetFqdns', 'destinationFqdns', 'destinationIpGroups', 'destinationPorts', 'ipProtocols', 'destinationAddresses')) {
+        $pattern = '"' + $field + '":"((?:\\.|[^"\\])*)"'
+        $Json = [regex]::Replace($Json, $pattern, '"' + $field + '":["$1"]')
+    }
+    return $Json
+}
+
 # Update firewall rules with IP groups
 function Update-RuleCollectionGroup {
     param(
@@ -576,6 +588,7 @@ function Update-RuleCollectionGroup {
 
     # Try to get existing rule collection group to preserve Blackhole rules
     $existingBlackholeRules = @()
+    $existingDomainCollection = $null
     try {
         Write-FunctionLog "Checking for existing Blackhole rules to preserve..." -Level "Verbose"
         $existingRCG = Invoke-RestMethod -Method Get -Uri "$url`?api-version=2024-07-01" `
@@ -584,6 +597,10 @@ function Update-RuleCollectionGroup {
         
         # Find existing Blackhole collection and preserve its rules
         $blackholeCollection = $existingRCG.properties.ruleCollections | Where-Object { $_.name -eq "Blackhole" }
+        $existingDomainCollection = $existingRCG.properties.ruleCollections | Where-Object { $_.name -eq "Celerium-Domain-Deny" }
+        if ($existingDomainCollection) {
+            Write-FunctionLog "Preserving existing Celerium-Domain-Deny collection" -Level "Information"
+        }
         if ($blackholeCollection -and $blackholeCollection.rules) {
             $existingBlackholeRules = $blackholeCollection.rules
             Write-FunctionLog "Found $($existingBlackholeRules.Count) existing Blackhole rules to preserve" -Level "Information"
@@ -636,15 +653,23 @@ function Update-RuleCollectionGroup {
                     )
     }
 
+    if ($existingDomainCollection) {
+        $collections = [System.Collections.Generic.List[object]]::new()
+        foreach ($collection in @($body.properties.ruleCollections)) { $collections.Add($collection) }
+        foreach ($collection in @($existingDomainCollection)) { $collections.Add($collection) }
+        $body.properties.ruleCollections = $collections.ToArray()
+    }
+
+    $jsonBody = Repair-FirewallJsonArrays -Json ($body | ConvertTo-Json -Compress -Depth 30)
     Write-FunctionLog "Making request to: $url" -Level "Verbose"
-    Write-FunctionLog "Request body: $($body | ConvertTo-Json -Depth 10)" -Level "Verbose"
+    Write-FunctionLog "Request body: $jsonBody" -Level "Verbose"
 
     return Invoke-RestMethod -Method Put -Uri "$url`?api-version=2024-07-01" `
         -Headers @{
             "Authorization" = "Bearer $Token"
             "Content-Type" = "application/json"
         } `
-        -Body ($body | ConvertTo-Json -Compress -Depth 10)
+        -Body $jsonBody
 }
 
 # Write success responses in consistent format (now just logs)
