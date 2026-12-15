@@ -1,4 +1,9 @@
-# Cleanup script for Azure Firewall Blocklist Integration Function
+# Cleanup for the domain blocklist Function App.
+# UNIQUE: removes the Celerium-Domain-Deny collection from CeleriumRuleCollectionGroup.
+# It does not delete that group or any IP Groups.
+# Helpers and Function App / plan / storage removal below are copied from
+# Blocklist Integration/IP/cleanup.ps1.
+
 param(
     [Parameter(Mandatory = $true)]
     [string]$ResourceGroupName,
@@ -228,7 +233,7 @@ function Get-ResourceProvisioningState {
     return $null
 }
 
-function Remove-FirewallRuleCollectionGroupWhenReady {
+function Remove-DomainFilterCollectionWhenReady {
     param(
         [Parameter(Mandatory = $true)]
         [string]$ResourceGroupName,
@@ -239,11 +244,15 @@ function Remove-FirewallRuleCollectionGroupWhenReady {
         [Parameter(Mandatory = $true)]
         [string]$RuleCollectionGroupName,
 
+        [Parameter(Mandatory = $true)]
+        [string]$CollectionName,
+
         [int]$TimeoutSeconds = 900,
         [int]$PollIntervalSeconds = 15
     )
 
-    $resourceDescription = "Firewall Policy Rule Collection Group '$RuleCollectionGroupName'"
+    $resourceDescription = "filter collection '$CollectionName' in '$RuleCollectionGroupName'"
+    $updateRequested = $false
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     $pollAttempt = 0
 
@@ -283,46 +292,72 @@ function Remove-FirewallRuleCollectionGroupWhenReady {
         $groupState = Get-ResourceProvisioningState -Resource $ruleCollectionGroup
 
         if ($policyState -eq "Failed" -or $groupState -eq "Failed") {
-            throw "Cannot delete $resourceDescription because provisioning failed (Policy: '$policyState', Rule Collection Group: '$groupState'). Resolve the failed Azure operation and rerun cleanup."
+            throw "Cannot update $resourceDescription because provisioning failed (Policy: '$policyState', Rule Collection Group: '$groupState'). Resolve the failed Azure operation and rerun cleanup."
         }
 
-        # Some Az.Network versions do not expose ProvisioningState on the rule
-        # collection group object. Once the parent policy succeeds, attempt the
-        # deletion when the child state is either succeeded or unavailable.
-        # Azure remains the authority: an updating/deleting response is handled
-        # below as a transient race and returns to this polling loop.
         $policyReady = $policyState -eq "Succeeded"
         $groupReady = -not $groupState -or $groupState -eq "Succeeded"
+        $collections = @()
+        if ($ruleCollectionGroup.RuleCollection) {
+            $collections = @($ruleCollectionGroup.RuleCollection)
+        }
+        elseif ($ruleCollectionGroup.Properties -and $ruleCollectionGroup.Properties.RuleCollection) {
+            $collections = @($ruleCollectionGroup.Properties.RuleCollection)
+        }
+        $kept = @($collections | Where-Object {
+            $collectionNameOnObject = if ($_.Name) { $_.Name } else { $_.name }
+            $collectionNameOnObject -ne $CollectionName
+        })
 
-        if ($policyReady -and $groupReady) {
+        if ($kept.Count -eq $collections.Count) {
+            Write-Host "$resourceDescription was already absent" -ForegroundColor Yellow
+            return $true
+        }
+
+        if ($policyReady -and $groupReady -and -not $updateRequested) {
+            $priority = $ruleCollectionGroup.Priority
+            if (-not $priority -and $ruleCollectionGroup.Properties) {
+                $priority = $ruleCollectionGroup.Properties.Priority
+            }
             try {
-                Remove-AzFirewallPolicyRuleCollectionGroup `
-                    -Name $RuleCollectionGroupName `
-                    -ResourceGroupName $ResourceGroupName `
-                    -AzureFirewallPolicyName $FirewallPolicyName `
-                    -Force `
-                    -ErrorAction Stop | Out-Null
-                return $true
+                # Az.Network renamed -AzureFirewallPolicy to -FirewallPolicyObject.
+                # Some builds kept the old name and dropped the alias.
+                $setCommand = Get-Command Set-AzFirewallPolicyRuleCollectionGroup -ErrorAction Stop
+                $policyParameter = $null
+                foreach ($candidate in @('FirewallPolicyObject', 'AzureFirewallPolicy')) {
+                    if ($setCommand.Parameters.ContainsKey($candidate)) {
+                        $policyParameter = $candidate
+                        break
+                    }
+                }
+                if (-not $policyParameter) {
+                    throw "Set-AzFirewallPolicyRuleCollectionGroup has no FirewallPolicyObject or AzureFirewallPolicy parameter."
+                }
+                $setParams = @{
+                    Name           = $RuleCollectionGroupName
+                    Priority       = $priority
+                    RuleCollection = $kept
+                    ErrorAction    = 'Stop'
+                }
+                $setParams[$policyParameter] = $firewallPolicy
+                Set-AzFirewallPolicyRuleCollectionGroup @setParams | Out-Null
+                $updateRequested = $true
+                Write-Host "Requested removal of $resourceDescription. Waiting until Azure reports it gone."
             }
             catch {
-                if (Test-IsResourceNotFoundError -ErrorRecord $_) {
-                    Write-Host "$resourceDescription was already absent" -ForegroundColor Yellow
-                    return $true
-                }
-
                 $errorMessage = $_.ToString()
-                $isUpdatingOrDeleting = $errorMessage -match '(?i)(FirewallPolicyRuleCollectionGroupDeleteNotAllowedWhenUpdatingOrDeleting|can not be deleted because it is in (Updating|Deleting) state)'
+                $isUpdatingOrDeleting = $errorMessage -match '(?i)(UpdateNotAllowedWhenUpdatingOrDeleting|can not be (updated|deleted) because it is in (Updating|Deleting) state)'
                 if (-not $isUpdatingOrDeleting) {
                     throw
                 }
 
-                Write-Host "$resourceDescription changed state before deletion could start; waiting for the Azure operation to finish..." -ForegroundColor Yellow
+                Write-Host "$resourceDescription changed state before the update could start; waiting for the Azure operation to finish..." -ForegroundColor Yellow
             }
         }
         else {
             $displayPolicyState = if ($policyState) { $policyState } else { "Unknown" }
             $displayGroupState = if ($groupState) { $groupState } else { "Unknown" }
-            Write-Host "$resourceDescription is not ready for deletion (Policy: $displayPolicyState, Rule Collection Group: $displayGroupState)." -ForegroundColor Yellow
+            Write-Host "$resourceDescription is not ready (Policy: $displayPolicyState, Rule Collection Group: $displayGroupState)." -ForegroundColor Yellow
         }
 
         $remainingSeconds = [Math]::Max(0, [int][Math]::Ceiling(($deadline - (Get-Date)).TotalSeconds))
@@ -335,7 +370,7 @@ function Remove-FirewallRuleCollectionGroupWhenReady {
         Start-Sleep -Seconds $sleepSeconds
     }
 
-    Write-Host "Timed out after ${TimeoutSeconds}s waiting to delete $resourceDescription." -ForegroundColor Red
+    Write-Host "Timed out after ${TimeoutSeconds}s waiting to remove $resourceDescription." -ForegroundColor Red
     return $false
 }
 
@@ -359,12 +394,12 @@ $DefaultAppServicePlanName = "$FunctionAppName-plan"
 Write-Host "Default App Service Plan: $DefaultAppServicePlanName"
 
 $RuleCollectionGroupName = "CeleriumRuleCollectionGroup"
-$IpGroupNamePattern = "fw-blocklist-*"
+$DomainCollectionName = "Celerium-Domain-Deny"
 Write-Host "Firewall Rule Collection Group: $RuleCollectionGroupName"
-Write-Host "IP Groups: $IpGroupNamePattern"
+Write-Host "Domain collection: $DomainCollectionName"
 
 # Prompt for confirmation
-$confirmation = Read-Host "Are you sure you want to delete these resources, including the firewall artifacts and default App Service Plan? (y/n)"
+$confirmation = Read-Host "Are you sure you want to delete these resources, including the Celerium-Domain-Deny collection and default App Service Plan? (y/n)"
 if ($confirmation -ne 'y') {
     Write-Host "Cleanup cancelled by user"
     exit 0
@@ -444,98 +479,31 @@ catch {
     exit 1
 }
 
-# Remove the managed rule collection group and wait for Azure to release its IP Group references.
-$ruleCollectionGroupRemoved = $false
+# Remove only the domain collection. The IP function owns the rest of this group.
+$domainCollectionRemoved = $false
 try {
-    Write-Host "Removing Firewall Policy Rule Collection Group $RuleCollectionGroupName..."
-    $deleteRequested = Remove-FirewallRuleCollectionGroupWhenReady `
+    Write-Host "Removing $DomainCollectionName from $RuleCollectionGroupName..."
+    $domainCollectionRemoved = Remove-DomainFilterCollectionWhenReady `
         -ResourceGroupName $ResourceGroupName `
         -FirewallPolicyName $FirewallPolicyName `
         -RuleCollectionGroupName $RuleCollectionGroupName `
+        -CollectionName $DomainCollectionName `
         -TimeoutSeconds 900 `
         -PollIntervalSeconds 15
 
-    if ($deleteRequested) {
-        $ruleCollectionGroupRemoved = Wait-UntilResourceAbsent `
-            -ResourceDescription "Firewall Policy Rule Collection Group '$RuleCollectionGroupName'" `
-            -TimeoutSeconds 600 `
-            -GetAction {
-                Get-AzFirewallPolicyRuleCollectionGroup `
-                    -Name $RuleCollectionGroupName `
-                    -ResourceGroupName $ResourceGroupName `
-                    -AzureFirewallPolicyName $FirewallPolicyName `
-                    -ErrorAction Stop
-            }
-    }
-
-    if ($ruleCollectionGroupRemoved) {
-        Write-Host "Firewall Policy Rule Collection Group removed successfully"
+    if ($domainCollectionRemoved) {
+        Write-Host "$DomainCollectionName removed successfully"
     }
     else {
-        $cleanupFailures.Add("Firewall Policy Rule Collection Group '$RuleCollectionGroupName'") | Out-Null
+        $cleanupFailures.Add("Filter collection '$DomainCollectionName'") | Out-Null
     }
 }
 catch {
-    Write-Host "Error removing Firewall Policy Rule Collection Group: $_" -ForegroundColor Red
-    $cleanupFailures.Add("Firewall Policy Rule Collection Group '$RuleCollectionGroupName'") | Out-Null
+    Write-Host "Error removing ${DomainCollectionName}: $_" -ForegroundColor Red
+    $cleanupFailures.Add("Filter collection '$DomainCollectionName'") | Out-Null
 }
 
-# Remove the IP Groups only after the rule collection group is confirmed absent.
-if ($ruleCollectionGroupRemoved) {
-    try {
-        Write-Host "Finding IP Groups matching $IpGroupNamePattern..."
-        $blocklistIpGroups = @(
-            Get-AzIpGroup -ResourceGroupName $ResourceGroupName -ErrorAction Stop |
-                Where-Object { $_.Name -like $IpGroupNamePattern }
-        )
-
-        if ($blocklistIpGroups.Count -eq 0) {
-            Write-Host "No matching blocklist IP Groups found; they may have already been deleted" -ForegroundColor Yellow
-        }
-        else {
-            foreach ($ipGroup in $blocklistIpGroups) {
-                $ipGroupName = $ipGroup.Name
-                $deleteRequested = Invoke-DeletionWithRetry `
-                    -ResourceDescription "IP Group '$ipGroupName'" `
-                    -DeleteAction {
-                        Remove-AzIpGroup `
-                            -ResourceGroupName $ResourceGroupName `
-                            -Name $ipGroupName `
-                            -Force `
-                            -ErrorAction Stop
-                    }
-
-                $removed = $false
-                if ($deleteRequested) {
-                    $removed = Wait-UntilResourceAbsent `
-                        -ResourceDescription "IP Group '$ipGroupName'" `
-                        -TimeoutSeconds 300 `
-                        -GetAction {
-                            Get-AzIpGroup `
-                                -ResourceGroupName $ResourceGroupName `
-                                -Name $ipGroupName `
-                                -ErrorAction Stop
-                        }
-                }
-
-                if ($removed) {
-                    Write-Host "IP Group '$ipGroupName' removed successfully"
-                }
-                else {
-                    $cleanupFailures.Add("IP Group '$ipGroupName'") | Out-Null
-                }
-            }
-        }
-    }
-    catch {
-        Write-Host "Error enumerating blocklist IP Groups: $_" -ForegroundColor Red
-        $cleanupFailures.Add("IP Groups matching '$IpGroupNamePattern'") | Out-Null
-    }
-}
-else {
-    Write-Host "Skipping IP Group deletion because the rule collection group is still present." -ForegroundColor Red
-    $cleanupFailures.Add("IP Groups matching '$IpGroupNamePattern' (not attempted)") | Out-Null
-}
+# Domain cleanup does not delete IP Groups. The IP project owns fw-blocklist-*.
 
 # Remove the default App Service Plan if no sites still use it
 try {

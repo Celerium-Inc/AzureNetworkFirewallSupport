@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="0 0 1500 820"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker></defs><rect width="1500" height="820" fill="#FFFFFF"/>
+<text x="750" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#263238">Which hosting mode will deploy.ps1 choose?  (-HostingPlan, both projects)</text>
+<text x="750" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#546E7A">Default is Auto. Follow the arrows from the top.</text>
+<polygon points="750,105.0 930.0,160 750,215.0 570.0,160" fill="#FFFDE7" stroke="#F9A825" stroke-width="2"/>
+<text x="750" y="156.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#5D4037">-HostingPlan given</text>
+<text x="750" y="173.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#5D4037">explicitly?</text>
+<rect x="80" y="300" width="300" height="100" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="230.0" y="335.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#263238">Classic</text>
+<text x="230.0" y="355.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Windows Function App</text>
+<text x="230.0" y="372.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">works in Public and Government</text>
+<rect x="1120" y="300" width="300" height="100" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1270.0" y="335.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#263238">FlexConsumption</text>
+<text x="1270.0" y="355.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Linux, PowerShell 7.6</text>
+<text x="1270.0" y="372.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Azure Public only</text>
+<path d="M 570,160 L 230,160 L 230,300" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="367.52" y="138" width="64.96000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="400" y="152" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">Classic</text>
+<path d="M 930,160 L 1270,160 L 1270,300" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1038.4" y="138" width="123.20000000000002" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1100" y="152" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">FlexConsumption</text>
+<polygon points="750,275.0 940.0,330 750,385.0 560.0,330" fill="#FFFDE7" stroke="#F9A825" stroke-width="2"/>
+<text x="750" y="326.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#5D4037">Auto: -AppServicePlanName</text>
+<text x="750" y="343.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#5D4037">points to an existing plan?</text>
+<line x1="750" y1="215" x2="750" y2="275" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="692.04" y="223.0" width="115.92000000000002" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="750.0" y="237.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">Auto (default)</text>
+<rect x="520" y="440" width="460" height="90" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="750.0" y="470.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#263238">Infer from the plan SKU</text>
+<text x="750.0" y="490.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Flex plan (FC1) -&gt; FlexConsumption;</text>
+<text x="750.0" y="507.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">anything else -&gt; Classic</text>
+<line x1="750" y1="385" x2="750" y2="440" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="732.08" y="390.5" width="35.84" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="750.0" y="404.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">yes</text>
+<polygon points="750,550.0 900.0,600 750,650.0 600.0,600" fill="#FFFDE7" stroke="#F9A825" stroke-width="2"/>
+<text x="750" y="605.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#5D4037">-AzureCloud ?</text>
+<path d="M 560,330 L 470,330 L 470,600 L 600,600" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="455.72" y="448" width="28.560000000000002" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="470" y="462" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">no</text>
+<rect x="80" y="680" width="460" height="110" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="310.0" y="720.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#B71C1C">AzureUSGovernment  -&gt;  Classic, Basic B1</text>
+<text x="310.0" y="740.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Windows plan &lt;FunctionAppName&gt;-plan is created</text>
+<text x="310.0" y="757.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Flex is NOT available in Azure Government</text>
+<rect x="960" y="680" width="460" height="110" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1190.0" y="720.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1B5E20">AzurePublicCloud  -&gt;  Flex Consumption</text>
+<text x="1190.0" y="740.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">new Flex plan + Linux app, 512 MB instances</text>
+<text x="1190.0" y="757.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">(-FlexInstanceMemoryMB 2048 / 4096 to raise)</text>
+<path d="M 600,600 L 310,600 L 310,680" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="356.6" y="578" width="86.80000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="400" y="592" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">Government</text>
+<path d="M 900,600 L 1190,600 L 1190,680" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1016.16" y="578" width="57.68000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1045" y="592" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">Public</text>
+<rect x="1060" y="440" width="400" height="130" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="1072" y="462" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Guardrails</text>
+<text x="1072" y="480" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Classic vs Flex mismatch with an existing</text>
+<text x="1072" y="498" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">app/plan throws: pick a new Function App name.</text>
+<text x="1072" y="516" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">No in-place Classic &lt;-&gt; Flex migration.</text>
+<text x="1072" y="534" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Flex + AzureUSGovernment throws.</text>
+<rect x="40" y="440" width="390" height="130" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="52" y="462" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Secure storage note</text>
+<text x="52" y="480" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Consumption (Y1) cannot VNet-integrate, so the</text>
+<text x="52" y="498" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">secure-storage paths need Basic/Premium or Flex.</text>
+<text x="52" y="516" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Flex secure storage also needs the Microsoft.App</text>
+<text x="52" y="534" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">resource provider registered.</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="700" viewBox="0 0 1500 700"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker></defs><rect width="1500" height="700" fill="#FFFFFF"/>
+<text x="750" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#263238">Inbound protection: the Blackhole DNAT workaround</text>
+<text x="750" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#546E7A">DNAT rules are evaluated by priority. A blackhole copy of each inbound rule catches blocklisted sources first.</text>
+<rect x="60" y="150" width="260" height="110" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="190.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1B5E20">Legitimate client</text>
+<text x="190.0" y="210.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">any internet source</text>
+<text x="190.0" y="227.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">not on the blocklist</text>
+<rect x="60" y="420" width="260" height="110" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="190.0" y="460.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#B71C1C">Blocklisted source</text>
+<text x="190.0" y="480.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">IP is in fw-blocklist-00x</text>
+<text x="190.0" y="497.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">(from Celerium)</text>
+<rect x="420" y="270" width="260" height="150" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="550.0" y="321.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#B71C1C">Azure Firewall public IP</text>
+<text x="550.0" y="341.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">TCP 40888 (example)</text>
+<text x="550.0" y="358.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">DNAT rules evaluated</text>
+<text x="550.0" y="375.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">in priority order</text>
+<line x1="320" y1="205" x2="420" y2="320" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="326.6" y="240.5" width="86.80000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="370.0" y="254.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">TCP :40888</text>
+<line x1="320" y1="475" x2="420" y2="370" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="326.6" y="400.5" width="86.80000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="370.0" y="414.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">TCP :40888</text>
+<rect x="780" y="120" width="660" height="180" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1110.0" y="150" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">CeleriumRuleCollectionGroup (100) / Blackhole (100)   - evaluated FIRST</text>
+<rect x="800" y="165" width="620" height="115" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="1110.0" y="199.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#B71C1C">Rule: BlackholeSFTPAccess</text>
+<text x="1110.0" y="217.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Source type: IP Group   Source: fw-blocklist-001, -002, ... (all of them)</text>
+<text x="1110.0" y="233.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Destination: firewall public IP   Protocol: TCP   Port: 40888</text>
+<text x="1110.0" y="249.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Translated address: 10.11.255.254 (nothing lives there)   Translated port: 40888</text>
+<rect x="780" y="400" width="660" height="180" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1110.0" y="430" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">DefaultDnatRuleCollectionGroup (e.g. 150) / your collection   - evaluated SECOND</text>
+<rect x="800" y="445" width="620" height="115" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1110.0" y="479.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#1B5E20">Rule: SFTP Access  (your original rule, unchanged)</text>
+<text x="1110.0" y="497.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Source type: IP address   Source: *</text>
+<text x="1110.0" y="513.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Destination: firewall public IP   Protocol: TCP   Port: 40888</text>
+<text x="1110.0" y="529.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Translated address: 10.11.2.4 (real server)   Translated port: 40888</text>
+<path d="M 680,320 L 730,320 L 730,210 L 780,210" fill="none" stroke="#C62828" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="672.04" y="128" width="115.92000000000002" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="730" y="142" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#C62828">matches source</text>
+<text x="730" y="158" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#C62828">IP group</text>
+<path d="M 680,380 L 730,380 L 730,490 L 780,490" fill="none" stroke="#2E7D32" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="653.84" y="538" width="152.32000000000002" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="730" y="552" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#2E7D32">no blackhole match,</text>
+<text x="730" y="568" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#2E7D32">falls through</text>
+<text x="1110" y="330" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#B71C1C">Traffic is forwarded to an address with no backend  -&gt;  silently dropped</text>
+<text x="1110" y="610" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#1B5E20">Traffic reaches the real server as before</text>
+<rect x="60" y="580" width="640" height="90" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="72" y="602" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Limit to plan for</text>
+<text x="72" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Azure Firewall allows 250 DNAT rules in total. Each inbound rule gets a blackhole twin,</text>
+<text x="72" y="638" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">so the effective ceiling is 125 original inbound rules.</text>
+</svg>

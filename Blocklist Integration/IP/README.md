@@ -56,7 +56,7 @@ The function creates a single rule collection group (`CeleriumRuleCollectionGrou
 | `RESOURCE_GROUP` | Resource group containing firewall | - | ✓ |
 | `FIREWALL_NAME` | Azure Firewall name | - | ✓ |
 | `POLICY_NAME` | Firewall Policy name | - | ✓ |
-| `BLKLIST_URL` | URL to fetch blocked IPs (HTTPS only) | - | ✓ |
+| `BLKLIST_URL` | Hyperdark URL ending in `/ip`: `https://<host>/blocklist/<id>/ip` (HTTPS only). The function does not append `/ip`. | - | ✓ |
 | `TENANT_ID` | Azure AD tenant ID | - | ✓ |
 | `CLIENT_ID` | Azure AD application ID | - | ✓ |
 | `CLIENT_SECRET` | Azure AD application secret | - | ✓ |
@@ -515,7 +515,7 @@ To remove all deployed resources:
     -FirewallPolicyName "your-policy"
 ```
 
-Cleanup first removes and verifies the Function App so its timer cannot recreate firewall artifacts. It then waits up to 15 minutes for the Firewall Policy and `CeleriumRuleCollectionGroup` provisioning states to become ready, handling deletion races caused by concurrent Azure operations. After Azure confirms the group is absent, cleanup removes and verifies all IP Groups matching `fw-blocklist-*` in the resource group. It also removes the deployment-created default App Service Plan named `<FunctionAppName>-plan`; differently named custom or shared App Service Plans are preserved. Deploy-created storage and private endpoints (tagged `ManagedBy=AzureNetworkFirewallSupport`) are removed; customer-owned storage passed to deploy with `-StorageAccountName` is left in place, as are the prerequisite VNet, subnets, and shared private DNS zones. Cleanup exits with a non-zero status and lists anything it could not confirm as removed.
+Cleanup first removes and verifies the Function App so its timer cannot recreate firewall artifacts. It then waits up to 15 minutes for the Firewall Policy and `CeleriumRuleCollectionGroup` provisioning states to become ready, handling deletion races caused by concurrent Azure operations. After Azure confirms the group is absent, cleanup waits up to 10 minutes for the Firewall Policy to finish updating and release its IP Group references, then removes and verifies all IP Groups matching `fw-blocklist-*` in the resource group. It also removes the deployment-created default App Service Plan named `<FunctionAppName>-plan`; differently named custom or shared App Service Plans are preserved. Deploy-created storage and private endpoints (tagged `ManagedBy=AzureNetworkFirewallSupport`) are removed; customer-owned storage passed to deploy with `-StorageAccountName` is left in place, as are the prerequisite VNet, subnets, and shared private DNS zones. Cleanup exits with a non-zero status and lists anything it could not confirm as removed.
 
 For sovereign clouds (e.g., US Gov):
 ```powershell

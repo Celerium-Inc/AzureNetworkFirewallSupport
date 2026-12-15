@@ -1,0 +1,20 @@
+{
+    "bindings": [
+        {
+            "name": "Timer",
+            "type": "timerTrigger",
+            "direction": "in",
+            "schedule": "0 5-59/10 * * * *"
+        }
+    ],
+    "disabled": false,
+    "singletonLock": {
+        "lock": {
+            "mode": "Exclusive"
+        }
+    },
+    "concurrency": {
+        "maxConcurrentCalls": 1,
+        "singleInstance": true
+    }
+}
