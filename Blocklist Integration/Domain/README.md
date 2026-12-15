@@ -10,14 +10,14 @@ Why the function is shaped this way, which settings differ from the IP function,
 
 One filter collection, `Celerium-Domain-Deny`, priority 102, action Deny, merged into the existing `CeleriumRuleCollectionGroup`. The function does not create that group. If the group is missing, the run logs and returns. The group's priority is left as it is. Other collections already on the group, including Blackhole and Blocked-IP, are copied onto the PUT.
 
-The rule type follows the Firewall Policy SKU (`sku.tier`):
+The rule type follows the Firewall Policy SKU (`properties.sku.tier`):
 
 | Tier | Rule |
 |------|------|
 | Basic | `ApplicationRule`. HTTP 80 and HTTPS 443. `targetFqdns` is the feed domain and `*.domain`. |
-| Standard, Premium | `NetworkRule`. TCP and UDP, destination ports `*`, `destinationFqdns` in the same two forms. |
+| Standard, Premium | `NetworkRule`. TCP and UDP, destination ports `*`. `destinationFqdns` is the exact feed name. Wildcard forms are not written. |
 
-Source addresses come from `DOMAIN_SOURCE_ADDRESSES` (default `*`). Azure wildcards do not match the apex name, so both forms are written when `INCLUDE_WILDCARD_SUBDOMAINS` is true. Basic matches the HTTP Host header and TLS SNI only. Standard and Premium FQDN network rules do not match unless DNS proxy is already enabled on the policy. The function logs that and still writes. It does not turn DNS proxy on.
+Source addresses come from `DOMAIN_SOURCE_ADDRESSES` (default `*`). Azure wildcards do not match the apex name, so Basic writes both forms when `INCLUDE_WILDCARD_SUBDOMAINS` is true. Standard and Premium network rules write the exact feed name only. This policy tier rejects wildcard destination FQDNs, including `*.example.com` and `*.www.example.com`, and one rejected name fails the whole update. Basic matches the HTTP Host header and TLS SNI only. Standard and Premium FQDN network rules do not match unless DNS proxy is already enabled on the policy. The function logs that and still writes. It does not turn DNS proxy on.
 
 Azure evaluates DNAT, then network rules, then application rules. An outbound allow for port 80 or 443 written as a network rule is never tested against a Basic application deny. A network allow with a lower priority number than 102 can also match before the Standard or Premium domain deny.
 

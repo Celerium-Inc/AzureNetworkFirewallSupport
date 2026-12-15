@@ -121,12 +121,19 @@ function ConvertTo-FirewallJson {
 }
 
 function Get-DomainFqdns {
-    param([string[]]$Domains)
+    param(
+        [string[]]$Domains,
+        [ValidateSet('Application', 'Network')]
+        [string]$Kind
+    )
 
     $fqdns = [System.Collections.Generic.List[string]]::new()
     foreach ($domain in $Domains) {
         $fqdns.Add($domain)
-        if ($includeWildcardSubdomains) {
+        # Network destination FQDNs reject wildcards on this policy tier, including
+        # *.example.com. One rejected name fails the whole update, so only application
+        # rules receive the wildcard form.
+        if ($Kind -eq 'Application' -and $includeWildcardSubdomains) {
             $fqdns.Add("*.$domain")
         }
     }
@@ -142,7 +149,7 @@ function New-DomainRule {
         [string]$Kind
     )
 
-    $fqdns = Get-DomainFqdns -Domains $Domains
+    $fqdns = Get-DomainFqdns -Domains $Domains -Kind $Kind
     $name = "blocked-domains-{0:D3}" -f ($Index + 1)
     if ($Kind -eq 'Application') {
         return @{
@@ -228,7 +235,7 @@ function Get-DomainRuleKind {
         'Standard' { return 'Network' }
         'Premium' { return 'Network' }
         default {
-            throw "Firewall Policy '$policyName' sku.tier is '$Tier'. Domain blocking supports Basic, Standard, and Premium."
+            throw "Firewall Policy '$policyName' tier is '$Tier'. Domain blocking supports Basic, Standard, and Premium."
         }
     }
 }
@@ -274,10 +281,18 @@ function Invoke-DomainUpdate {
 
     $policyUrl = "$($script:armEndpoint)/subscriptions/$subscriptionId/resourceGroups/$resourceGroup/providers/Microsoft.Network/firewallPolicies/${policyName}?api-version=$($script:apiVersion)"
     $policy = Invoke-RestMethod -Method Get -Uri $policyUrl -Headers @{ Authorization = "Bearer $Token" }
-    $tier = [string]$policy.sku.tier
+    # 2024-07-01 returns the policy tier at properties.sku.tier. The firewall
+    # resource has a top-level sku; this policy usually does not.
+    $tier = [string]$policy.properties.sku.tier
+    if ([string]::IsNullOrWhiteSpace($tier)) {
+        $tier = [string]$policy.sku.tier
+    }
     $kind = Get-DomainRuleKind -Tier $tier
     if ($kind -eq 'Network' -and -not $policy.properties.dnsSettings.enableProxy) {
         Write-FunctionLog "DNS proxy is not enabled on policy $policyName. FQDN network rules do not match until it is enabled." -Level "Warning"
+    }
+    if ($kind -eq 'Network' -and $includeWildcardSubdomains) {
+        Write-FunctionLog "Network rules write exact feed names only. This policy tier rejects wildcard destination FQDNs."
     }
     Write-FunctionLog "Policy tier $tier uses $kind rules in collection $domainRuleCollectionName"
 
@@ -354,20 +369,8 @@ function Invoke-DomainUpdate {
     Write-FunctionLog "Domain update finished. domains=$($domains.Count) rules=$($chunks.Count) seconds=$durationSeconds completed=$success"
 }
 
-try {
-    Initialize-AzureCloudEndpoints
-    Write-FunctionLog "Domain function starting"
-    if ($Timer.IsPastDue) {
-        Write-FunctionLog "Timer function is running late!" -Level "Warning"
-    }
-    $token = Get-ArmAccessToken
-    Invoke-DomainUpdate -Token $token
-    Write-FunctionLog "Domain function completed successfully"
-}
-catch {
-    Write-FunctionLog "Error: $_" -Level "Error"
-    throw
-}
+# The timer entry point is at the bottom of this file. PowerShell defines a
+# function only after execution reaches it, and the helpers live below.
 
 # =============================================================================
 # DUPLICATED FROM Blocklist Integration/IP/src/run.ps1
@@ -723,5 +726,22 @@ function Invoke-AzureRestMethod {
             $attempt++
         }
     }
+}
+
+# Runs after every function above is defined. The Functions worker executes
+# this file from top to bottom, so this cannot sit above Write-FunctionLog.
+try {
+    Initialize-AzureCloudEndpoints
+    Write-FunctionLog "Domain function starting"
+    if ($Timer.IsPastDue) {
+        Write-FunctionLog "Timer function is running late!" -Level "Warning"
+    }
+    $token = Get-ArmAccessToken
+    Invoke-DomainUpdate -Token $token
+    Write-FunctionLog "Domain function completed successfully"
+}
+catch {
+    Write-FunctionLog "Error: $_" -Level "Error"
+    throw
 }
 

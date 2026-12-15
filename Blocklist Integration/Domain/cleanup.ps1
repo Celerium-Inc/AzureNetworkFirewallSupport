@@ -320,12 +320,27 @@ function Remove-DomainFilterCollectionWhenReady {
                 $priority = $ruleCollectionGroup.Properties.Priority
             }
             try {
-                Set-AzFirewallPolicyRuleCollectionGroup `
-                    -Name $RuleCollectionGroupName `
-                    -Priority $priority `
-                    -RuleCollection $kept `
-                    -AzureFirewallPolicy $firewallPolicy `
-                    -ErrorAction Stop | Out-Null
+                # Az.Network renamed -AzureFirewallPolicy to -FirewallPolicyObject.
+                # Some builds kept the old name and dropped the alias.
+                $setCommand = Get-Command Set-AzFirewallPolicyRuleCollectionGroup -ErrorAction Stop
+                $policyParameter = $null
+                foreach ($candidate in @('FirewallPolicyObject', 'AzureFirewallPolicy')) {
+                    if ($setCommand.Parameters.ContainsKey($candidate)) {
+                        $policyParameter = $candidate
+                        break
+                    }
+                }
+                if (-not $policyParameter) {
+                    throw "Set-AzFirewallPolicyRuleCollectionGroup has no FirewallPolicyObject or AzureFirewallPolicy parameter."
+                }
+                $setParams = @{
+                    Name           = $RuleCollectionGroupName
+                    Priority       = $priority
+                    RuleCollection = $kept
+                    ErrorAction    = 'Stop'
+                }
+                $setParams[$policyParameter] = $firewallPolicy
+                Set-AzFirewallPolicyRuleCollectionGroup @setParams | Out-Null
                 $updateRequested = $true
                 Write-Host "Requested removal of $resourceDescription. Waiting until Azure reports it gone."
             }

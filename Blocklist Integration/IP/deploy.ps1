@@ -1387,15 +1387,19 @@ function Invoke-AzCliConfigZip {
     param(
         [string]$ResourceGroupName,
         [string]$FunctionAppName,
-        [string]$ZipPath
+        [string]$ZipPath,
+        [string]$SubscriptionId
     )
 
+    # Azure CLI keeps its own subscription. Pass the Az PowerShell subscription
+    # explicitly so config-zip does not target a different default.
     # A non-zero az exit is a deploy result, not a terminating PowerShell error.
     $PSNativeCommandUseErrorActionPreference = $false
     $nativeOutput = & az functionapp deployment source config-zip `
         --resource-group $ResourceGroupName `
         --name $FunctionAppName `
         --src $ZipPath `
+        --subscription $SubscriptionId `
         --only-show-errors 2>&1
     $exitCode = $LASTEXITCODE
 
@@ -1458,6 +1462,7 @@ function Publish-FlexFunctionPackage {
         [string]$PublishUrl,
         [string]$StorageAccountResourceGroup,
         [string]$StorageAccountName,
+        [string]$SubscriptionId,
         [switch]$ReopenStorageOnTransientError,
         [int]$MaxAttempts = 5,
         [int]$RetryDelaySeconds = 30
@@ -1474,7 +1479,8 @@ function Publish-FlexFunctionPackage {
             $result = Invoke-AzCliConfigZip `
                 -ResourceGroupName $ResourceGroupName `
                 -FunctionAppName $FunctionAppName `
-                -ZipPath $ZipPath
+                -ZipPath $ZipPath `
+                -SubscriptionId $SubscriptionId
             if ($result.ExitCode -eq 0) {
                 Write-Host "Function code deployed successfully via Azure CLI" -ForegroundColor Green
                 return
@@ -1611,6 +1617,19 @@ catch {
     $subscriptionId = $context.Subscription.Id
 }
 
+if ([string]::IsNullOrWhiteSpace($subscriptionId)) {
+    throw "The current Az context has no subscription selected. Run Set-AzContext -SubscriptionId <id> and rerun deploy."
+}
+
+# Get-AzContext can display a subscription that later resource cmdlets do not query,
+# especially for a managed identity. Select it explicitly before any resource read.
+Write-Host "Selecting subscription $subscriptionId for this deployment..."
+$setContextParams = @{ SubscriptionId = $subscriptionId; ErrorAction = "Stop" }
+if ($context.Tenant.Id) {
+    $setContextParams["Tenant"] = $context.Tenant.Id
+}
+$null = Set-AzContext @setContextParams
+
 # Resolve Auto after authentication so an existing named plan can determine the hosting mode.
 $autoResolution = $null
 if ($HostingPlan -eq "Auto") {
@@ -1652,11 +1671,27 @@ else {
     Write-Host "Hosting plan: Classic (Basic B1 / existing ASP)$resolutionNote"
 }
 
-# Verify Resource Group exists
-Write-Host "Verifying Resource Group..."
-$resourceGroup = Get-AzResourceGroup -Name $ResourceGroupName -ErrorAction SilentlyContinue
+# Verify Resource Group exists in the subscription selected above.
+Write-Host "Verifying Resource Group '$ResourceGroupName' in subscription $subscriptionId..."
+$resourceGroup = $null
+try {
+    $resourceGroup = Get-AzResourceGroup -Name $ResourceGroupName -ErrorAction Stop
+}
+catch {
+    $lookupError = $_.ToString()
+    $notFound = $lookupError -match '(?i)(ResourceGroupNotFound|does not exist|could not be found|was not found)'
+    if (-not $notFound) {
+        throw "Could not read Resource Group '$ResourceGroupName' in subscription '$subscriptionId': $lookupError"
+    }
+}
 if (-not $resourceGroup) {
-    throw "Resource Group '$ResourceGroupName' not found. Please specify an existing resource group."
+    $resourceGroup = @(
+        Get-AzResourceGroup -ErrorAction Stop |
+            Where-Object { $_.ResourceGroupName -ieq $ResourceGroupName }
+    ) | Select-Object -First 1
+}
+if (-not $resourceGroup) {
+    throw "Resource Group '$ResourceGroupName' not found in subscription '$subscriptionId'."
 }
 
 $secureStorageMode = Resolve-SecureStorageMode `
@@ -2380,6 +2415,7 @@ try {
             FunctionAppName   = $FunctionAppName
             ZipPath           = $zipPath
             PublishUrl        = $publishUrl
+            SubscriptionId    = $subscriptionId
         }
         if ($lockStorageAfterFlexDeploy) {
             $publishParams["StorageAccountResourceGroup"] = $StorageAccountResourceGroup

@@ -50,7 +50,7 @@ Blanks and `#` comments are dropped before normalization. Dedupe uses an ordinal
 
 `Split-DomainsIntoChunks` cuts the list into sequential slices of `MAX_DOMAINS_PER_RULE` (default 1,000). Each slice becomes one `ApplicationRule` named `blocked-domains-001`, `blocked-domains-002`, and so on. Azure has no IP Group equivalent for a customer FQDN list, so the names have to sit on the rule. One rule with tens of thousands of FQDNs makes a body Azure will not accept, and a failure is the whole group. Chunks keep a single bad rule from being the only shape the PUT can take, and they give the size guard something to drop.
 
-`New-DomainApplicationRule` writes the apex and, when `INCLUDE_WILDCARD_SUBDOMAINS` is true (the default), `*.domain`. An Azure Firewall wildcard matches subdomains and does not match the apex, so blocking `example.com` does not block `a.example.com`, and blocking `*.example.com` does not block `example.com`. Both forms are required for "this name and everything under it." The protocols on every rule are HTTP 80 and HTTPS 443. Application rules match the HTTP Host header and TLS SNI. Other ports are outside what this rule can see.
+`New-DomainApplicationRule` writes the apex and, when `INCLUDE_WILDCARD_SUBDOMAINS` is true (the default), `*.domain`. An Azure Firewall wildcard matches subdomains and does not match the apex, so blocking `example.com` does not block `a.example.com`, and blocking `*.example.com` does not block `example.com`. Both forms are required for "this name and everything under it" on a Basic application rule. Standard and Premium network rules write the exact feed name only. Wildcard destination FQDNs, including `*.example.com`, are rejected on that policy tier and one rejected name fails the whole update. The protocols on every Basic rule are HTTP 80 and HTTPS 443. Application rules match the HTTP Host header and TLS SNI. Other ports are outside what this rule can see.
 
 `sourceAddresses` is `*`. The blocklist is a tenant-wide deny, same idea as the IP function's `sourceAddresses = *`.
 
@@ -127,7 +127,7 @@ Timer binding, singleton, and the 10-minute host timeout: [Azure Functions timer
 
 `PUT {AZURE_ARM_ENDPOINT}/subscriptions/{SUBSCRIPTION_ID}/resourceGroups/{RESOURCE_GROUP}/providers/Microsoft.Network/firewallPolicies/{POLICY_NAME}/ruleCollectionGroups/{RULE_COLLECTION_GROUP_NAME}?api-version=2024-07-01`
 
-The run reads `sku.tier` from the policy first. `Basic` selects application rules. `Standard` and `Premium` select network rules. Any other tier throws and does not PUT.
+The run reads `properties.sku.tier` from the policy first, and uses a top-level `sku.tier` only when that value is empty. `Basic` selects application rules. `Standard` and `Premium` select network rules. Any other tier throws and does not PUT.
 
 The body keeps the group's current priority and every collection except `Celerium-Domain-Deny`, then writes that collection:
 
@@ -140,7 +140,7 @@ The body keeps the group's current priority and every collection except `Celeriu
 | `priority` | 102, or `DOMAIN_COLLECTION_PRIORITY` | Priority inside this group |
 | Basic `rules[].ruleType` | `ApplicationRule` | [Application rules](https://learn.microsoft.com/en-us/azure/firewall/policy-rule-sets#application-rules). HTTP 80 and HTTPS 443 only |
 | Basic `rules[].targetFqdns` | Apex, and `*.apex` when wildcards are on | [FQDN wildcards](https://learn.microsoft.com/en-us/azure/firewall/policy-rule-sets#fqdns-and-wildcards) do not match the apex |
-| Standard and Premium `rules[].ruleType` | `NetworkRule` | TCP and UDP, `destinationPorts` `*`, `destinationFqdns` in the same two forms |
+| Standard and Premium `rules[].ruleType` | `NetworkRule` | TCP and UDP, `destinationPorts` `*`, exact `destinationFqdns` only |
 | `rules[].sourceAddresses` | `DOMAIN_SOURCE_ADDRESSES`, default `["*"]` | Must stay a JSON array |
 | `rules[].name` | `blocked-domains-001` and up | |
 
