@@ -252,7 +252,7 @@ function Remove-DomainFilterCollectionWhenReady {
     )
 
     $resourceDescription = "filter collection '$CollectionName' in '$RuleCollectionGroupName'"
-    $updateRequested = $false
+    $lastUpdateRequest = $null
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     $pollAttempt = 0
 
@@ -296,7 +296,9 @@ function Remove-DomainFilterCollectionWhenReady {
         }
 
         $policyReady = $policyState -eq "Succeeded"
-        $groupReady = -not $groupState -or $groupState -eq "Succeeded"
+        # Az often omits the child provisioning state, and the log prints that as Unknown.
+        # A blank or Unknown group is ready once the parent policy is Succeeded.
+        $groupReady = [string]::IsNullOrWhiteSpace($groupState) -or $groupState -in @('Succeeded', 'Unknown')
         $collections = @()
         if ($ruleCollectionGroup.RuleCollection) {
             $collections = @($ruleCollectionGroup.RuleCollection)
@@ -314,7 +316,9 @@ function Remove-DomainFilterCollectionWhenReady {
             return $true
         }
 
-        if ($policyReady -and $groupReady -and -not $updateRequested) {
+        $secondsSinceRequest = if ($lastUpdateRequest) { ((Get-Date) - $lastUpdateRequest).TotalSeconds } else { $null }
+        $readyForAnotherRequest = $null -eq $secondsSinceRequest -or $secondsSinceRequest -ge 60
+        if ($policyReady -and $groupReady -and $readyForAnotherRequest) {
             $priority = $ruleCollectionGroup.Priority
             if (-not $priority -and $ruleCollectionGroup.Properties) {
                 $priority = $ruleCollectionGroup.Properties.Priority
@@ -341,7 +345,7 @@ function Remove-DomainFilterCollectionWhenReady {
                 }
                 $setParams[$policyParameter] = $firewallPolicy
                 Set-AzFirewallPolicyRuleCollectionGroup @setParams | Out-Null
-                $updateRequested = $true
+                $lastUpdateRequest = Get-Date
                 Write-Host "Requested removal of $resourceDescription. Waiting until Azure reports it gone."
             }
             catch {
@@ -353,6 +357,9 @@ function Remove-DomainFilterCollectionWhenReady {
 
                 Write-Host "$resourceDescription changed state before the update could start; waiting for the Azure operation to finish..." -ForegroundColor Yellow
             }
+        }
+        elseif ($policyReady -and $groupReady -and $lastUpdateRequest) {
+            Write-Host "Removal was requested. $resourceDescription is still present." -ForegroundColor Yellow
         }
         else {
             $displayPolicyState = if ($policyState) { $policyState } else { "Unknown" }
