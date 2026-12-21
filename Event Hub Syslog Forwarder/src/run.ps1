@@ -65,6 +65,7 @@ function Close-SyslogSslSession {
     param(
         [hashtable]$Session
     )
+    if (-not $Session) { return }
     try {
         if ($Session.SslStream)     { $Session.SslStream.Close() }
     } catch {}
@@ -76,6 +77,64 @@ function Close-SyslogSslSession {
     } catch {}
 }
 
+function Get-SyslogForwarderState {
+    # Same object profile.ps1 creates. Recreate it if this file is invoked on its own
+    # (local runs do not execute profile.ps1). Never replace an existing hashtable:
+    # that would drop the live socket and force a new handshake.
+    if (-not $global:SyslogForwarderState) {
+        $global:SyslogForwarderState = @{
+            SslSession  = $null
+            SslEndpoint = $null
+            SslReused   = $false
+            UdpClient   = $null
+            UdpEndpoint = $null
+            UdpReused   = $false
+        }
+    }
+    return $global:SyslogForwarderState
+}
+
+function Test-SyslogSslSessionAlive {
+    param(
+        [hashtable]$Session
+    )
+
+    if (-not $Session -or -not $Session.TcpClient) { return $false }
+
+    try {
+        $client = $Session.TcpClient
+        if (-not $client.Connected) { return $false }
+        $socket = $client.Client
+        if ($null -eq $socket -or -not $socket.Connected) { return $false }
+        # A graceful peer close is readable with nothing left in the socket buffer.
+        $peerClosed = $socket.Poll(0, [System.Net.Sockets.SelectMode]::SelectRead) -and ($socket.Available -eq 0)
+        return -not $peerClosed
+    }
+    catch {
+        return $false
+    }
+}
+
+function Clear-ReusableSyslogSslSession {
+    $state = Get-SyslogForwarderState
+    if ($state.SslSession) {
+        Close-SyslogSslSession -Session $state.SslSession
+    }
+    $state.SslSession = $null
+    $state.SslEndpoint = $null
+    $state.SslReused = $false
+}
+
+function Clear-ReusableSyslogUdpClient {
+    $state = Get-SyslogForwarderState
+    if ($state.UdpClient) {
+        try { $state.UdpClient.Close() } catch {}
+    }
+    $state.UdpClient = $null
+    $state.UdpEndpoint = $null
+    $state.UdpReused = $false
+}
+
 function New-SyslogSslSession {
     param(
         [string]$Server,
@@ -85,40 +144,154 @@ function New-SyslogSslSession {
     )
 
     $tcpClient = New-Object System.Net.Sockets.TcpClient
+    # Long-lived syslog connections send small writes. Without this, Nagle can
+    # hold a line until the next send or delayed ACK.
+    $tcpClient.NoDelay = $true
     $networkStream = $null
     $sslStream = $null
 
-    # Fail-fast connect using async wait handle
-    $iar = $tcpClient.BeginConnect($Server, $Port, $null, $null)
-    if (-not $iar.AsyncWaitHandle.WaitOne($ConnectTimeoutMs, $false)) {
-        $tcpClient.Close()
-        throw "TCP connect timed out after ${ConnectTimeoutMs}ms to $Server`:$Port"
+    try {
+        # Fail-fast connect using async wait handle
+        $iar = $tcpClient.BeginConnect($Server, $Port, $null, $null)
+        if (-not $iar.AsyncWaitHandle.WaitOne($ConnectTimeoutMs, $false)) {
+            throw "TCP connect timed out after ${ConnectTimeoutMs}ms to ${Server}:${Port}"
+        }
+        $tcpClient.EndConnect($iar)
+
+        # Apply IO timeouts on the socket
+        $tcpClient.SendTimeout    = $IoTimeoutMs
+        $tcpClient.ReceiveTimeout = $IoTimeoutMs
+
+        try {
+            $socket = $tcpClient.Client
+            $socket.SetSocketOption(
+                [System.Net.Sockets.SocketOptionLevel]::Socket,
+                [System.Net.Sockets.SocketOptionName]::KeepAlive,
+                $true)
+            $socket.SetSocketOption(
+                [System.Net.Sockets.SocketOptionLevel]::Tcp,
+                [System.Net.Sockets.SocketOptionName]::TcpKeepAliveTime,
+                60)
+            $socket.SetSocketOption(
+                [System.Net.Sockets.SocketOptionLevel]::Tcp,
+                [System.Net.Sockets.SocketOptionName]::TcpKeepAliveInterval,
+                10)
+        }
+        catch {
+            Write-Host "TCP keepalive not applied: $_"
+        }
+
+        $networkStream = $tcpClient.GetStream()
+        $networkStream.ReadTimeout  = $IoTimeoutMs
+        $networkStream.WriteTimeout = $IoTimeoutMs
+
+        # Wrap the network stream with an SSL stream
+        # NOTE: This accepts any cert (your prior behavior). Tighten this later if/when you have the CA/thumbprint.
+        $sslStream = New-Object System.Net.Security.SslStream($networkStream, $false, { $true })
+
+        # Authenticate SSL (uses underlying stream timeouts)
+        $sslStream.AuthenticateAsClient($Server)
+
+        return @{
+            TcpClient     = $tcpClient
+            NetworkStream = $networkStream
+            SslStream     = $sslStream
+        }
     }
-    $tcpClient.EndConnect($iar)
-
-    # Apply IO timeouts on the socket
-    $tcpClient.SendTimeout    = $IoTimeoutMs
-    $tcpClient.ReceiveTimeout = $IoTimeoutMs
-
-    $networkStream = $tcpClient.GetStream()
-    $networkStream.ReadTimeout  = $IoTimeoutMs
-    $networkStream.WriteTimeout = $IoTimeoutMs
-
-    # Wrap the network stream with an SSL stream
-    # NOTE: This accepts any cert (your prior behavior). Tighten this later if/when you have the CA/thumbprint.
-    $sslStream = New-Object System.Net.Security.SslStream($networkStream, $false, { $true })
-
-    # Authenticate SSL (uses underlying stream timeouts)
-    $sslStream.AuthenticateAsClient($Server)
-
-    return @{
-        TcpClient     = $tcpClient
-        NetworkStream = $networkStream
-        SslStream     = $sslStream
+    catch {
+        try {
+            if ($sslStream) { $sslStream.Dispose() }
+            elseif ($networkStream) { $networkStream.Dispose() }
+        } catch {}
+        try { $tcpClient.Close() } catch {}
+        throw
     }
 }
 
-# NEW: Send a whole batch over a single connection (Fix B) + retries/backoff (Fix A)
+function Get-ReusableSyslogSslSession {
+    param(
+        [string]$Server,
+        [int]$Port,
+        [int]$ConnectTimeoutMs,
+        [int]$IoTimeoutMs
+    )
+
+    $state = Get-SyslogForwarderState
+    $endpoint = "{0}:{1}" -f $Server, $Port
+    $existing = $state.SslSession
+    $reuse = $false
+
+    if ($existing -and $state.SslEndpoint -eq $endpoint -and (Test-SyslogSslSessionAlive -Session $existing)) {
+        try {
+            $existing.TcpClient.SendTimeout = $IoTimeoutMs
+            $existing.TcpClient.ReceiveTimeout = $IoTimeoutMs
+            $existing.NetworkStream.ReadTimeout = $IoTimeoutMs
+            $existing.NetworkStream.WriteTimeout = $IoTimeoutMs
+            $reuse = $true
+        }
+        catch {
+            Clear-ReusableSyslogSslSession
+            $existing = $null
+        }
+    }
+    elseif ($existing) {
+        Clear-ReusableSyslogSslSession
+        $existing = $null
+    }
+
+    if ($reuse -and $existing) {
+        $state.SslReused = $true
+        return $existing
+    }
+
+    Write-Host "Opening TLS connection to $endpoint"
+    $session = New-SyslogSslSession -Server $Server -Port $Port -ConnectTimeoutMs $ConnectTimeoutMs -IoTimeoutMs $IoTimeoutMs
+    $state = Get-SyslogForwarderState
+    $state.SslSession = $session
+    $state.SslEndpoint = $endpoint
+    $state.SslReused = $false
+    return $session
+}
+
+function Get-ReusableSyslogUdpClient {
+    param(
+        [string]$Server,
+        [int]$Port,
+        [int]$IoTimeoutMs
+    )
+
+    $state = Get-SyslogForwarderState
+    $endpoint = "{0}:{1}" -f $Server, $Port
+    $existing = $state.UdpClient
+
+    if ($existing -and $state.UdpEndpoint -eq $endpoint) {
+        try {
+            # Touch the handle so a disposed socket fails this reuse check.
+            $null = $existing.Client.Handle
+            $existing.Client.SendTimeout = $IoTimeoutMs
+            $state.UdpReused = $true
+            return $existing
+        }
+        catch {
+            Clear-ReusableSyslogUdpClient
+        }
+    }
+    elseif ($existing) {
+        Clear-ReusableSyslogUdpClient
+    }
+
+    Write-Host "Opening UDP socket to $endpoint"
+    $udpClient = New-Object System.Net.Sockets.UdpClient
+    $udpClient.Client.SendTimeout = $IoTimeoutMs
+    $state = Get-SyslogForwarderState
+    $state.UdpClient = $udpClient
+    $state.UdpEndpoint = $endpoint
+    $state.UdpReused = $false
+    return $udpClient
+}
+
+# Send a batch on the runspace's cached connection. A handshake happens only
+# when that connection is missing or broken (same pattern as the AWS forwarder).
 function SendToSyslogBatch
 {
     param (
@@ -146,29 +319,28 @@ function SendToSyslogBatch
 
             $startIndex = 0
             for ($attempt = 0; $attempt -le $maxRetries; $attempt++) {
-                $session = $null
                 try {
-                    $session = New-SyslogSslSession -Server $Server -Port $Port -ConnectTimeoutMs $connectTimeoutMs -IoTimeoutMs $ioTimeoutMs
+                    $session = Get-ReusableSyslogSslSession -Server $Server -Port $Port -ConnectTimeoutMs $connectTimeoutMs -IoTimeoutMs $ioTimeoutMs
 
                     for ($i = $startIndex; $i -lt $Messages.Count; $i++) {
                         $msg = $Messages[$i]
                         $bytes = [System.Text.Encoding]::UTF8.GetBytes($msg + "`n")
                         $session.SslStream.Write($bytes, 0, $bytes.Length)
+                        $session.SslStream.Flush()
+                        $startIndex = $i + 1
                     }
 
-                    $session.SslStream.Flush()
-
-                    # Success
-                    Write-Host "Sent batch to syslog over SSL: count=$($Messages.Count)"
-                    Close-SyslogSslSession -Session $session
+                    $reused = (Get-SyslogForwarderState).SslReused
+                    Write-Host "Sent batch to syslog over SSL: count=$($Messages.Count) reused=$reused"
                     return $true
                 }
                 catch {
                     $err = $_
 
                     Write-Error "Failed to send batch to syslog over SSL (attempt $attempt of $maxRetries): $err"
-
-                    if ($session) { Close-SyslogSslSession -Session $session }
+                    # The TLS session is not reusable after a write failure. Drop it
+                    # so the next attempt handshakes once, then keep that socket.
+                    Clear-ReusableSyslogSslSession
 
                     if ($attempt -lt $maxRetries) {
                         $sleepMs = [Math]::Min($maxBackoffMs, ($baseBackoffMs * ($attempt + 1)))
@@ -182,39 +354,42 @@ function SendToSyslogBatch
             }
         }
         else {
-            # UDP (unchanged conceptually, but reuse a single udp client per batch)
-            $udpClient = New-Object System.Net.Sockets.UdpClient
-            try {
-                $udpClient.Client.SendTimeout = $ioTimeoutMs
+            $startIndex = 0
+            for ($attempt = 0; $attempt -le $maxRetries; $attempt++) {
+                try {
+                    $udpClient = Get-ReusableSyslogUdpClient -Server $Server -Port $Port -IoTimeoutMs $ioTimeoutMs
 
-                for ($attempt = 0; $attempt -le $maxRetries; $attempt++) {
-                    try {
-                        foreach ($msg in $Messages) {
-                            $bytes = [System.Text.Encoding]::UTF8.GetBytes($msg)
-                            $udpClient.Send($bytes, $bytes.Length, $Server, $Port) | Out-Null
-                        }
+                    for ($i = $startIndex; $i -lt $Messages.Count; $i++) {
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($Messages[$i])
+                        $udpClient.Send($bytes, $bytes.Length, $Server, $Port) | Out-Null
+                        $startIndex = $i + 1
+                    }
 
-                        Write-Host "Sent batch to syslog over UDP: count=$($Messages.Count)"
-                        return $true
-                    }
-                    catch {
-                        Write-Error "Failed to send batch to syslog over UDP (attempt $attempt of $maxRetries): $_"
-                        if ($attempt -lt $maxRetries) {
-                            $sleepMs = [Math]::Min($maxBackoffMs, ($baseBackoffMs * ($attempt + 1)))
-                            Start-Sleep -Milliseconds $sleepMs
-                            continue
-                        }
-                        return $false
-                    }
+                    $reused = (Get-SyslogForwarderState).UdpReused
+                    Write-Host "Sent batch to syslog over UDP: count=$($Messages.Count) reused=$reused"
+                    return $true
                 }
-            }
-            finally {
-                $udpClient.Close()
+                catch {
+                    Write-Error "Failed to send batch to syslog over UDP (attempt $attempt of $maxRetries): $_"
+                    Clear-ReusableSyslogUdpClient
+                    if ($attempt -lt $maxRetries) {
+                        $sleepMs = [Math]::Min($maxBackoffMs, ($baseBackoffMs * ($attempt + 1)))
+                        Start-Sleep -Milliseconds $sleepMs
+                        continue
+                    }
+                    return $false
+                }
             }
         }
     }
     catch {
         Write-Error "SendToSyslogBatch unexpected error: $_"
+        if ($Protocol -eq "SSL") {
+            Clear-ReusableSyslogSslSession
+        }
+        else {
+            Clear-ReusableSyslogUdpClient
+        }
         return $false
     }
 }
@@ -653,7 +828,8 @@ foreach ($event in $eventHubMessages)
         Write-Error "Error processing event: $( $event | ConvertTo-Json -Depth 10 ) - Error: $_"
     }
 
-    # Fix B: send this event's syslog messages in ONE batch (single SSL connection)
+    # Send this event on the worker's cached syslog connection.
+    # SendToSyslogBatch opens a socket only when the cached one is missing or dead.
     if ($syslogMessages.Count -gt 0) {
         $ok = SendToSyslogBatch -Messages $syslogMessages -Server $syslogServer -Port $syslogPort -Protocol $protocol
         if (-not $ok) {
