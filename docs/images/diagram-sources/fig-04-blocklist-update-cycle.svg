@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker></defs><rect width="1500" height="640" fill="#FFFFFF"/>
+<text x="750" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#263238">One blocklist run (every 10 minutes): the update cycle</text>
+<text x="750" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#546E7A">The whole run has a 9-minute budget; late steps are skipped and finished on the next run.</text>
+<rect x="40" y="130" width="190" height="130" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="135.0" y="172.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">1  Fetch</text>
+<text x="135.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">GET blocklist URL</text>
+<text x="135.0" y="207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">keep valid IPv4 only</text>
+<text x="135.0" y="223.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">stop at 50,000</text>
+<line x1="230" y1="195" x2="248" y2="195" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="248" y="130" width="190" height="130" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="343.0" y="172.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">2  Inventory</text>
+<text x="343.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">list fw-blocklist-*</text>
+<text x="343.0" y="207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">IP groups that exist</text>
+<text x="343.0" y="223.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">read RCG state</text>
+<line x1="438" y1="195" x2="456" y2="195" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="456" y="130" width="190" height="130" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="551.0" y="172.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">3  Split</text>
+<text x="551.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">chunks of &lt;= 5,000</text>
+<text x="551.0" y="207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">max 10 groups</text>
+<text x="551.0" y="223.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">tail past that is dropped</text>
+<line x1="646" y1="195" x2="664" y2="195" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="664" y="130" width="190" height="130" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="759.0" y="172.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#1B5E20">4  Upsert groups</text>
+<text x="759.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">batches of 3, 2 s apart</text>
+<text x="759.0" y="207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">update existing in place</text>
+<text x="759.0" y="223.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">create missing ones</text>
+<line x1="854" y1="195" x2="872" y2="195" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="872" y="130" width="190" height="130" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="967.0" y="172.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#1B5E20">5  Prune</text>
+<text x="967.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">delete groups no</text>
+<text x="967.0" y="207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">longer needed</text>
+<text x="967.0" y="223.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">(errors logged, not fatal)</text>
+<line x1="1062" y1="195" x2="1080" y2="195" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1080" y="130" width="190" height="130" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="1175.0" y="172.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#B71C1C">6  Replace RCG</text>
+<text x="1175.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">one PUT: Blackhole kept</text>
+<text x="1175.0" y="207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">+ Blocked-IP -&gt; all groups</text>
+<text x="1175.0" y="223.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">wait up to 6 min</text>
+<line x1="1270" y1="195" x2="1288" y2="195" stroke="#455A64" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1288" y="130" width="190" height="130" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1383.0" y="172.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">7  Report</text>
+<text x="1383.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">groupsCreated/Updated/</text>
+<text x="1383.0" y="207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">Deleted, totalIps,</text>
+<text x="1383.0" y="223.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">uniqueIps, duration</text>
+<path d="M 1240,260 L 1240,300 L 1110,300 L 1110,260" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)" stroke-dasharray="8,6"/>
+<rect x="960.52" y="313" width="428.96000000000004" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1175" y="327" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">RCG still "Updating"? wait, then retry (3 tries, backoff)</text>
+<rect x="40" y="380" width="700" height="200" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="52" y="402" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Timing you will observe</text>
+<text x="52" y="420" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">IP group update: ~1-2 s per group</text>
+<text x="52" y="438" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Rule collection group update: 3-5 min (Azure Firewall provisioning)</text>
+<text x="52" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">~30,000 IPs end to end: 5-8 min</text>
+<text x="52" y="474" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">First results after deploy: allow up to 15 min</text>
+<text x="52" y="492" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037"></text>
+<text x="52" y="510" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">"Timed out waiting for resource to reach state Succeeded" is tolerated:</text>
+<text x="52" y="528" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Azure finishes the update in the background; the next run re-checks.</text>
+<rect x="770" y="380" width="690" height="200" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="782" y="402" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Safety rails</text>
+<text x="782" y="420" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Blocklist must be HTTPS (ENFORCE_HTTPS_ONLY=true).</text>
+<text x="782" y="438" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">The rule is never emptied first - old groups stay referenced until the new PUT lands.</text>
+<text x="782" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">If the RCG is Updating/Deleting, the run waits instead of colliding.</text>
+<text x="782" y="474" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Rate limiting: small batches with pauses; ARM calls retry with exponential backoff.</text>
+<text x="782" y="492" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Run time &lt; 3 min left -&gt; skip RCG update; &lt; 2 min -&gt; skip prune; both resume next run.</text>
+</svg>

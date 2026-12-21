@@ -228,6 +228,99 @@ function Get-ResourceProvisioningState {
     return $null
 }
 
+function Test-IsIpGroupPolicyReferenceError {
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ErrorRecord]$ErrorRecord
+    )
+
+    return $ErrorRecord.ToString() -match '(?i)IpGroupsHasFirewallPolicyReferences'
+}
+
+function Remove-BlocklistIpGroupWhenUnreferenced {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ResourceGroupName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$FirewallPolicyName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$IpGroupName,
+
+        [int]$TimeoutSeconds = 600,
+        [int]$PollIntervalSeconds = 15
+    )
+
+    # The rule collection group can 404 while the parent policy is still Updating.
+    # Until that update succeeds, Azure rejects the IP Group delete with
+    # IpGroupsHasFirewallPolicyReferences.
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    $attempt = 0
+
+    while ((Get-Date) -lt $deadline) {
+        $attempt++
+        $policyState = $null
+
+        try {
+            $firewallPolicy = Get-AzFirewallPolicy `
+                -ResourceGroupName $ResourceGroupName `
+                -Name $FirewallPolicyName `
+                -ErrorAction Stop
+            $policyState = Get-ResourceProvisioningState -Resource $firewallPolicy
+        }
+        catch {
+            if (-not (Test-IsResourceNotFoundError -ErrorRecord $_)) {
+                throw
+            }
+
+            $policyState = "Succeeded"
+        }
+
+        if ($policyState -eq "Failed") {
+            throw "Cannot delete IP Group '$IpGroupName' because Firewall Policy '$FirewallPolicyName' provisioning failed."
+        }
+
+        if ($policyState -and $policyState -ne "Succeeded") {
+            Write-Host "Firewall Policy '$FirewallPolicyName' is '$policyState'. IP Group '$IpGroupName' stays referenced until that finishes." -ForegroundColor Yellow
+        }
+        else {
+            try {
+                Remove-AzIpGroup `
+                    -ResourceGroupName $ResourceGroupName `
+                    -Name $IpGroupName `
+                    -Force `
+                    -ErrorAction Stop | Out-Null
+                return $true
+            }
+            catch {
+                if (Test-IsResourceNotFoundError -ErrorRecord $_) {
+                    Write-Host "IP Group '$IpGroupName' was already absent" -ForegroundColor Yellow
+                    return $true
+                }
+
+                if (-not (Test-IsIpGroupPolicyReferenceError -ErrorRecord $_)) {
+                    throw
+                }
+
+                Write-Host "Firewall Policy '$FirewallPolicyName' still references IP Group '$IpGroupName'." -ForegroundColor Yellow
+            }
+        }
+
+        $remainingSeconds = [Math]::Max(0, [int][Math]::Ceiling(($deadline - (Get-Date)).TotalSeconds))
+        if ($remainingSeconds -le 0) {
+            break
+        }
+
+        $sleepSeconds = [Math]::Min($PollIntervalSeconds, $remainingSeconds)
+        Write-Host "Retrying IP Group '$IpGroupName' deletion in ${sleepSeconds}s (check $attempt; up to ${TimeoutSeconds}s total)..." -ForegroundColor Gray
+        Start-Sleep -Seconds $sleepSeconds
+    }
+
+    Write-Host "Timed out after ${TimeoutSeconds}s waiting for Firewall Policy '$FirewallPolicyName' to release IP Group '$IpGroupName'." -ForegroundColor Red
+    return $false
+}
+
 function Remove-FirewallRuleCollectionGroupWhenReady {
     param(
         [Parameter(Mandatory = $true)]
@@ -495,15 +588,12 @@ if ($ruleCollectionGroupRemoved) {
         else {
             foreach ($ipGroup in $blocklistIpGroups) {
                 $ipGroupName = $ipGroup.Name
-                $deleteRequested = Invoke-DeletionWithRetry `
-                    -ResourceDescription "IP Group '$ipGroupName'" `
-                    -DeleteAction {
-                        Remove-AzIpGroup `
-                            -ResourceGroupName $ResourceGroupName `
-                            -Name $ipGroupName `
-                            -Force `
-                            -ErrorAction Stop
-                    }
+                $deleteRequested = Remove-BlocklistIpGroupWhenUnreferenced `
+                    -ResourceGroupName $ResourceGroupName `
+                    -FirewallPolicyName $FirewallPolicyName `
+                    -IpGroupName $ipGroupName `
+                    -TimeoutSeconds 600 `
+                    -PollIntervalSeconds 15
 
                 $removed = $false
                 if ($deleteRequested) {

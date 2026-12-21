@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker></defs><rect width="1500" height="900" fill="#FFFFFF"/>
+<text x="750" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#263238">Blocklist Integration: components and what the function owns</text>
+<text x="750" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#546E7A">Orange = created by deploy.ps1.  Green/red = created or updated by the function on every run.  Grey = yours.</text>
+<rect x="60" y="130" width="280" height="130" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+<text x="200.0" y="171.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0D47A1">Celerium blocklist URL</text>
+<text x="200.0" y="191.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">HTTPS only (ENFORCE_HTTPS_ONLY)</text>
+<text x="200.0" y="208.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">one IPv4 per line</text>
+<text x="200.0" y="225.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">non-IPv4 lines are ignored</text>
+<rect x="60" y="330" width="280" height="130" rx="10" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="2"/>
+<text x="200.0" y="371.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#424242">Microsoft Entra ID</text>
+<text x="200.0" y="391.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">app registration = service principal</text>
+<text x="200.0" y="408.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">TENANT_ID / CLIENT_ID / CLIENT_SECRET</text>
+<text x="200.0" y="425.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Network Contributor on the RG</text>
+<rect x="440" y="130" width="360" height="330" rx="10" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+<text x="620.0" y="164" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#E65100">Function App (blocklist)</text>
+<rect x="470" y="185" width="300" height="70" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="620.0" y="213.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#263238">Timer trigger</text>
+<text x="620.0" y="231.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">0 */10 * * * *  (every 10 min)</text>
+<rect x="470" y="270" width="300" height="80" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="620.0" y="295.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#263238">run.ps1</text>
+<text x="620.0" y="313.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">fetch -&gt; split -&gt; upsert IP groups</text>
+<text x="620.0" y="329.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">-&gt; update rule collection group</text>
+<rect x="470" y="365" width="300" height="75" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="620.0" y="387.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#263238">Deploy-created extras</text>
+<text x="620.0" y="405.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">storage account, App Insights,</text>
+<text x="620.0" y="421.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">hosting plan, managed identity</text>
+<line x1="340" y1="195" x2="440" y2="195" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="353.88" y="173.0" width="72.24000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="390.0" y="187.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">GET list</text>
+<line x1="340" y1="395" x2="440" y2="395" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="342.96" y="373.0" width="94.08000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="390.0" y="387.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">OAuth token</text>
+<rect x="900" y="130" width="540" height="150" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1170.0" y="181.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1B5E20">IP Groups  (resource group of the firewall)</text>
+<text x="1170.0" y="201.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">fw-blocklist-001, fw-blocklist-002, ... up to MAX_IP_GROUPS = 10</text>
+<text x="1170.0" y="218.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">MAX_IPS_PER_GROUP = 5,000     MAX_TOTAL_IPS = 50,000</text>
+<text x="1170.0" y="235.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">groups are reused and updated in place; surplus groups are deleted</text>
+<rect x="900" y="330" width="540" height="300" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="1170.0" y="364" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#B71C1C">Firewall Policy  (yours)</text>
+<rect x="930" y="380" width="480" height="230" rx="10" fill="#FFFFFF" stroke="#455A64" stroke-width="2"/>
+<text x="1170.0" y="410" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#263238">CeleriumRuleCollectionGroup   priority 100</text>
+<rect x="950" y="425" width="440" height="70" rx="10" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="2"/>
+<text x="1170.0" y="444.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#424242">Blackhole   (DNAT collection, priority 100)</text>
+<text x="1170.0" y="461.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">empty by default - add your inbound blackhole rules here</text>
+<text x="1170.0" y="477.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">the function preserves whatever you put in it</text>
+<rect x="950" y="510" width="440" height="85" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="1170.0" y="537.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#B71C1C">Blocked-IP   (Network rule collection, priority 101, Deny)</text>
+<text x="1170.0" y="554.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">rule blocked-IPs-outbound: source *  -&gt;  destination = all IP groups</text>
+<text x="1170.0" y="570.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#37474F">protocol Any, ports *</text>
+<line x1="800" y1="205" x2="900" y2="205" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="792.04" y="183.0" width="115.92000000000002" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="850.0" y="197.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">PUT (ARM REST)</text>
+<line x1="800" y1="380" x2="900" y2="380" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="792.04" y="358.0" width="115.92000000000002" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="850.0" y="372.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">PUT (ARM REST)</text>
+<path d="M 1170,280 L 1170,330" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1233.84" y="283" width="152.32000000000002" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1310" y="297" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">referenced by</text>
+<text x="1310" y="313" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">destinationIpGroups</text>
+<rect x="900" y="690" width="540" height="110" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="1170.0" y="730.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#B71C1C">Azure Firewall  (yours)</text>
+<text x="1170.0" y="750.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">uses the Firewall Policy above</text>
+<text x="1170.0" y="767.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">denies outbound traffic whose destination is in any fw-blocklist-* group</text>
+<line x1="1170" y1="630" x2="1170" y2="690" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1108.4" y="638.0" width="123.20000000000002" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1170.0" y="652.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">policy attached</text>
+<rect x="60" y="520" width="740" height="170" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="72" y="542" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Why two collections?</text>
+<text x="72" y="560" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Network rules run before application rules, and DNAT runs before both.</text>
+<text x="72" y="578" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Blocked-IP (Deny) covers OUTBOUND traffic to listed IPs automatically.</text>
+<text x="72" y="596" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Azure Firewall cannot deny INBOUND traffic by source IP group directly.</text>
+<text x="72" y="614" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">The function keeps any existing Blackhole DNAT rules on every PUT.</text>
+<text x="72" y="632" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">It never writes those rules itself.</text>
+<rect x="60" y="720" width="740" height="110" rx="6" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.5"/>
+<text x="72" y="742" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#5D4037">Continuous protection</text>
+<text x="72" y="760" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">The function never empties the rule or removes group references first.</text>
+<text x="72" y="778" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">Existing IP groups are updated while still referenced, then the rule collection</text>
+<text x="72" y="796" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#5D4037">group is replaced in one PUT. There is no window without blocking.</text>
+</svg>

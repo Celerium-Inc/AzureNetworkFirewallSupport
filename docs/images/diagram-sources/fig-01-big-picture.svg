@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760"><defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker></defs><rect width="1500" height="760" fill="#FFFFFF"/>
+<text x="750" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#263238">How the two Azure integrations fit together</text>
+<text x="750" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#546E7A">Blocking flows from Celerium into Azure; visibility flows from Azure back to Celerium</text>
+<rect x="40" y="100" width="1420" height="290" rx="14" fill="#FFFFFF" stroke="#90CAF9" stroke-width="2" stroke-dasharray="10,6"/>
+<rect x="40" y="100" width="1420" height="36" rx="14" fill="#90CAF9" opacity="0.35"/>
+<text x="56" y="124" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#37474F">FLOW 1  -  Blocking (Celerium  -&gt;  Azure Firewall)</text>
+<rect x="70" y="170" width="230" height="120" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+<text x="185.0" y="215.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0D47A1">Celerium</text>
+<text x="185.0" y="235.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Blocklist URL</text>
+<text x="185.0" y="252.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">plain text, one IPv4 per line</text>
+<rect x="370" y="170" width="300" height="120" rx="10" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+<text x="520.0" y="206.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#E65100">Function App: blocklist</text>
+<text x="520.0" y="226.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">PowerShell, timer trigger</text>
+<text x="520.0" y="243.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">runs every 10 minutes</text>
+<text x="520.0" y="260.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">auth: service principal</text>
+<rect x="740" y="170" width="270" height="120" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="875.0" y="215.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1B5E20">IP Groups</text>
+<text x="875.0" y="235.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">fw-blocklist-001 ... -010</text>
+<text x="875.0" y="252.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">up to 5,000 IPs each</text>
+<rect x="1080" y="150" width="340" height="160" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+<text x="1250.0" y="198.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#B71C1C">Firewall Policy</text>
+<text x="1250.0" y="218.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">CeleriumRuleCollectionGroup (prio 100)</text>
+<text x="1250.0" y="235.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Blackhole  (DNAT, prio 100, yours)</text>
+<text x="1250.0" y="252.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Blocked-IP (Network, prio 101, Deny)</text>
+<text x="1250.0" y="269.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">attached to your Azure Firewall</text>
+<line x1="300" y1="230" x2="370" y2="230" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="295.24" y="208.0" width="79.52000000000001" height="22" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="335.0" y="222.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">HTTPS GET</text>
+<line x1="670" y1="230" x2="740" y2="230" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="668.88" y="208.0" width="72.24000000000001" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="705.0" y="222.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">create /</text>
+<text x="705.0" y="238.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">update</text>
+<line x1="1010" y1="230" x2="1080" y2="230" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1001.6" y="208.0" width="86.80000000000001" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1045.0" y="222.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">referenced</text>
+<text x="1045.0" y="238.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">by rule</text>
+<text x="750" y="360" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#B71C1C">Result: outbound connections from your VNets to any listed IP are denied by Azure Firewall.</text>
+<rect x="40" y="420" width="1420" height="300" rx="14" fill="#FFFFFF" stroke="#CE93D8" stroke-width="2" stroke-dasharray="10,6"/>
+<rect x="40" y="420" width="1420" height="36" rx="14" fill="#CE93D8" opacity="0.35"/>
+<text x="56" y="444" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#37474F">FLOW 2  -  Visibility (Azure  -&gt;  Celerium)</text>
+<rect x="70" y="490" width="300" height="160" rx="10" fill="#ECEFF1" stroke="#546E7A" stroke-width="2"/>
+<text x="220.0" y="546.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#263238">Azure log sources</text>
+<text x="220.0" y="566.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">Azure Firewall diagnostic logs</text>
+<text x="220.0" y="583.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">VNet flow logs (Traffic Analytics)</text>
+<text x="220.0" y="600.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">DNS Security Policy logs</text>
+<rect x="440" y="500" width="240" height="140" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="560.0" y="555.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#4A148C">Event Hub</text>
+<text x="560.0" y="575.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">namespace + hub</text>
+<text x="560.0" y="592.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">ListenOnly SAS policy</text>
+<rect x="750" y="500" width="330" height="140" rx="10" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+<text x="915.0" y="546.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#E65100">Function App: EventHubTrigger</text>
+<text x="915.0" y="566.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">PowerShell, Event Hub trigger</text>
+<text x="915.0" y="583.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">detects log type, formats syslog</text>
+<text x="915.0" y="600.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">batch send, retry with backoff</text>
+<rect x="1150" y="500" width="270" height="140" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+<text x="1285.0" y="555.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#0D47A1">Celerium sensor</text>
+<text x="1285.0" y="575.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">syslog server + port</text>
+<text x="1285.0" y="592.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#37474F">SSL (default) or UDP</text>
+<line x1="370" y1="570" x2="440" y2="570" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="368.88" y="548.0" width="72.24000000000001" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="405.0" y="562.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">stream /</text>
+<text x="405.0" y="578.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">export</text>
+<line x1="680" y1="570" x2="750" y2="570" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="664.3199999999999" y="548.0" width="101.36000000000001" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="715.0" y="562.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">batches of</text>
+<text x="715.0" y="578.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">JSON records</text>
+<line x1="1080" y1="570" x2="1150" y2="570" stroke="#455A64" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1075.24" y="548.0" width="79.52000000000001" height="38" rx="4" fill="#FFFFFF" opacity="0.95"/>
+<text x="1115.0" y="562.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">syslog</text>
+<text x="1115.0" y="578.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#455A64">key=value</text>
+<text x="750" y="690" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#4A148C">Result: firewall, flow, and DNS events appear in the Celerium portal (sensor shows green).</text>
+</svg>

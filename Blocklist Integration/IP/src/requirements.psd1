@@ -1,0 +1,3 @@
+@{
+    # No modules required
+}
